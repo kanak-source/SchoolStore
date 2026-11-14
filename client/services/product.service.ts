@@ -49,9 +49,35 @@ interface ProductsResponse {
 }
 
 const API_URL = "http://localhost:5001/api";
+export interface ProductFilters {
+  search?: string;
+  category?: string;
+  school?: string;
+}
+export async function getProducts(
+  filters: ProductFilters = {}
+): Promise<Product[]> {
+  const params = new URLSearchParams();
 
-export async function getProducts(): Promise<Product[]> {
-  const response = await fetch(`${API_URL}/products`);
+  if (filters.search) {
+    params.set("search", filters.search);
+  }
+
+  if (filters.category) {
+    params.set("category", filters.category);
+  }
+
+  if (filters.school) {
+    params.set("school", filters.school);
+  }
+
+  const queryString = params.toString();
+
+  const url = queryString
+    ? `${API_URL}/products?${queryString}`
+    : `${API_URL}/products`;
+
+  const response = await fetch(url);
 
   if (!response.ok) {
     throw new Error("Failed to fetch products");
