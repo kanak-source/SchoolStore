@@ -251,3 +251,13 @@ The goal of SchoolStore is not simply to create an e-commerce website.
 The project aims to solve a real inventory and availability problem faced by local school-supply retailers and their customers.
 
 The system will connect customer demand with shop inventory, reduce unnecessary store visits, improve the reservation process, and provide the shopkeeper with useful information for inventory and restocking decisions.
+
+## 11. Database Foundation (Phase 1)
+
+The existing `User` model supports `CUSTOMER`, `SALES`, and `ADMIN` roles. `Product` remains associated with zero or more `School` records, and `ProductVariant` remains the inventory unit with optional structured size, colour, and class/grade attributes. General products can remain unassigned to a school.
+
+The schema includes store information, school houses, and a school dress-schedule structure. No weekday dress requirements are seeded until the school supplies the actual schedule. The development seed includes the Goyal Books and Dress store, THE BOHRAS GLOBAL SCHOOL, and its four supplied house names and colours.
+
+`BookSet` represents a school's set for a class/grade, and `BookSetItem` references an existing product variant and required quantity. Full-set availability is derived from each item's `stockQuantity - reservedQuantity` and required quantity; it is not stored as a separate flag. No school book set is seeded because the actual book list is unknown.
+
+These are database foundations only. Authentication, role enforcement, management APIs, customer pages, sales/admin dashboards, book-set UI, and dress-schedule UI are not implemented by this phase.

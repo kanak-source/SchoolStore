@@ -9,7 +9,18 @@ datasource db {
 
 enum UserRole {
   CUSTOMER
+  SALES
   ADMIN
+}
+
+enum Weekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
 }
 
 enum ReservationStatus {
@@ -36,15 +47,59 @@ model User {
 }
 
 model School {
-  id        Int       @id @default(autoincrement())
-  name      String
-  slug      String    @unique
-  address   String?
-  logoUrl   String?
-  isActive  Boolean   @default(true)
-  products  Product[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id            Int                   @id @default(autoincrement())
+  name          String
+  slug          String                @unique
+  address       String?
+  logoUrl       String?
+  isActive      Boolean               @default(true)
+  products      Product[]
+  houses        House[]
+  dressSchedule SchoolDressSchedule[]
+  bookSets      BookSet[]
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+}
+
+model Store {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  address   String
+  phone     String?
+  email     String?
+  website   String?
+  latitude  Decimal? @db.Decimal(9, 6)
+  longitude Decimal? @db.Decimal(9, 6)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model House {
+  id            Int                   @id @default(autoincrement())
+  name          String
+  colour        String
+  schoolId      Int
+  school        School                @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  dressSchedule SchoolDressSchedule[]
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  @@unique([schoolId, name])
+}
+
+model SchoolDressSchedule {
+  id          Int      @id @default(autoincrement())
+  schoolId    Int
+  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  weekday     Weekday
+  title       String
+  description String?
+  houseId     Int?
+  house       House?   @relation(fields: [houseId], references: [id], onDelete: SetNull)
+  productId   Int?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Category {
@@ -68,8 +123,9 @@ model Product {
   categoryId  Int
   category    Category       @relation(fields: [categoryId], references: [id])
 
-  schools  School[]
-  variants ProductVariant[]
+  schools       School[]
+  variants      ProductVariant[]
+  dressSchedule SchoolDressSchedule[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -81,6 +137,9 @@ model ProductVariant {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   name             String
+  size             String?
+  colour           String?
+  classGrade       String?
   sku              String            @unique
   price            Decimal           @db.Decimal(10, 2)
   stockQuantity    Int               @default(0)
@@ -88,9 +147,37 @@ model ProductVariant {
   isActive         Boolean           @default(true)
   reservationItems ReservationItem[]
   demandRequests   DemandRequest[]
+  bookSetItems     BookSetItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model BookSet {
+  id         Int           @id @default(autoincrement())
+  schoolId   Int
+  school     School        @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  classGrade String
+  name       String
+  price      Decimal?      @db.Decimal(10, 2)
+  isActive   Boolean       @default(true)
+  items      BookSetItem[]
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@unique([schoolId, classGrade, name])
+}
+
+model BookSetItem {
+  id        Int            @id @default(autoincrement())
+  bookSetId Int
+  bookSet   BookSet        @relation(fields: [bookSetId], references: [id], onDelete: Cascade)
+  variantId Int
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity  Int            @default(1)
+  createdAt DateTime       @default(now())
+
+  @@unique([bookSetId, variantId])
 }
 
 model Reservation {

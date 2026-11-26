@@ -78,34 +78,35 @@ async function main() {
   // -------------------------
 
   const schoolA = await prisma.school.upsert({
-    where: { slug: "abc-public-school" },
-    update: {},
+    where: { slug: "the-bohras-global-school" },
+    update: { name: "THE BOHRAS GLOBAL SCHOOL", isActive: true },
     create: {
-      name: "ABC Public School",
-      slug: "abc-public-school",
-      address: "Local Area",
+      name: "THE BOHRAS GLOBAL SCHOOL",
+      slug: "the-bohras-global-school",
     },
   });
 
-  const schoolB = await prisma.school.upsert({
-    where: { slug: "xyz-academy" },
-    update: {},
+  await prisma.store.upsert({
+    where: { name: "Goyal Books and Dress" },
+    update: { address: "Mandawar Road, Near Power House, Mahwa, Dausa" },
     create: {
-      name: "XYZ Academy",
-      slug: "xyz-academy",
-      address: "Local Area",
+      name: "Goyal Books and Dress",
+      address: "Mandawar Road, Near Power House, Mahwa, Dausa",
     },
   });
 
-  const schoolC = await prisma.school.upsert({
-    where: { slug: "green-valley-school" },
-    update: {},
-    create: {
-      name: "Green Valley School",
-      slug: "green-valley-school",
-      address: "Local Area",
-    },
-  });
+  for (const [name, colour] of [
+    ["Tilak House", "Red"],
+    ["Gandhi House", "Green"],
+    ["Sunflower House", "Yellow"],
+    ["Berry House", "Blue"],
+  ]) {
+    await prisma.house.upsert({
+      where: { schoolId_name: { schoolId: schoolA.id, name } },
+      update: { colour },
+      create: { schoolId: schoolA.id, name, colour },
+    });
+  }
 
   // -------------------------
   // Product 1: Shoes
@@ -113,7 +114,7 @@ async function main() {
 
   await prisma.product.upsert({
     where: { slug: "black-school-shoes" },
-    update: {},
+    update: { schools: { set: [{ id: schoolA.id }] } },
     create: {
       name: "Black School Shoes",
       slug: "black-school-shoes",
@@ -123,34 +124,39 @@ async function main() {
       categoryId: footwear.id,
 
       schools: {
-        connect: [
-          { id: schoolA.id },
-          { id: schoolB.id },
-        ],
+        connect: [{ id: schoolA.id }],
       },
 
       variants: {
         create: [
           {
             name: "Size 5",
+            size: "5",
+            colour: "Black",
             sku: "SHOE-BLK-05",
             price: 799,
             stockQuantity: 8,
           },
           {
             name: "Size 6",
+            size: "6",
+            colour: "Black",
             sku: "SHOE-BLK-06",
             price: 799,
             stockQuantity: 4,
           },
           {
             name: "Size 7",
+            size: "7",
+            colour: "Black",
             sku: "SHOE-BLK-07",
             price: 799,
             stockQuantity: 0,
           },
           {
             name: "Size 8",
+            size: "8",
+            colour: "Black",
             sku: "SHOE-BLK-08",
             price: 799,
             stockQuantity: 6,
@@ -192,12 +198,12 @@ async function main() {
   // -------------------------
 
   await prisma.product.upsert({
-    where: { slug: "abc-school-shirt" },
-    update: {},
+    where: { slug: "bohras-school-shirt" },
+    update: { schools: { set: [{ id: schoolA.id }] } },
     create: {
-      name: "ABC School Shirt",
-      slug: "abc-school-shirt",
-      description: "Official school shirt for ABC Public School.",
+      name: "Bohras School Shirt",
+      slug: "bohras-school-shirt",
+      description: "Development sample school shirt for THE BOHRAS GLOBAL SCHOOL.",
 
       categoryId: uniforms.id,
 
@@ -209,19 +215,25 @@ async function main() {
         create: [
           {
             name: "Size 30",
-            sku: "ABC-SHIRT-30",
+            size: "30",
+            colour: "White",
+            sku: "TBGS-SHIRT-30",
             price: 450,
             stockQuantity: 5,
           },
           {
             name: "Size 32",
-            sku: "ABC-SHIRT-32",
+            size: "32",
+            colour: "White",
+            sku: "TBGS-SHIRT-32",
             price: 475,
             stockQuantity: 3,
           },
           {
             name: "Size 34",
-            sku: "ABC-SHIRT-34",
+            size: "34",
+            colour: "White",
+            sku: "TBGS-SHIRT-34",
             price: 475,
             stockQuantity: 0,
           },

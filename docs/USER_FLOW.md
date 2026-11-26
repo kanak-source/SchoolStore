@@ -2,10 +2,7 @@
 
 ## 1. System Users
 
-SchoolStore will initially have two primary user roles:
-
-1. Customer
-2. Admin / Shopkeeper
+The system's planned account roles are `CUSTOMER`, `SALES`, and `ADMIN`. They use the existing `User` account concept. Authentication and role enforcement are not implemented yet.
 
 ---
 
@@ -26,9 +23,7 @@ The landing page will display:
 - Contact / WhatsApp option
 - Login / Register option
 
-Customers can browse products without creating an account.
-
-Login will be required when they want to reserve a product, submit a demand request, manage reservations, or perform account-specific actions.
+Public visitors can view the simple homepage and About information. Customers must log in before opening product or category details. Login will also be required for reservation, demand-request, and other account-specific actions. These access rules are requirements; the related pages and authentication are not implemented yet.
 
 ---
 
